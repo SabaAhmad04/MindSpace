@@ -9,7 +9,6 @@ import { fileURLToPath } from 'url';
 import connectDB from './config/db.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { initCronJobs } from './utils/cron.js';
-import { verifySMTP } from './config/nodemailer.js';
 
 import authRoutes from './routes/auth.js';
 import journalRoutes from './routes/journal.js';
@@ -84,14 +83,6 @@ const startServer = async () => {
   try {
     await connectDB();
     initCronJobs();
-
-    // Verify SMTP connection on startup
-    console.log('[STARTUP] Verifying SMTP connection...');
-    const smtpOk = await verifySMTP();
-    if (!smtpOk) {
-      console.error('[STARTUP] ⚠️ SMTP verification failed. Email sending will not work.');
-      console.error('[STARTUP] Check your SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS in .env');
-    }
 
     // Ensure uploads directory exists
     const fs = await import('fs');

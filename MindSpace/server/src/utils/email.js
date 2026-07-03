@@ -1,8 +1,8 @@
-import getTransporter from '../config/nodemailer.js';
+import { sendMail } from '../config/nodemailer.js';
 
 const SENDER_NAME = 'MindSpace AI';
-const SENDER_EMAIL = process.env.SMTP_USER;
-const SUPPORT_EMAIL = process.env.SMTP_USER;
+const SENDER_EMAIL = process.env.EMAIL_USER;
+const SUPPORT_EMAIL = process.env.EMAIL_USER;
 
 const buildBaseTemplate = ({ heading, content, footerNote }) => `
 <!DOCTYPE html>
@@ -153,43 +153,19 @@ MindSpace AI
 Support: ${SUPPORT_EMAIL}
 `.trim();
 
-export const sendEmail = async ({ to, subject, html, text, replyTo, headers }) => {
+export const sendEmail = async ({ to, subject, html, text }) => {
   try {
-    const transporter = getTransporter();
     console.log(`[EMAIL] Sending email to: ${to}`);
     console.log(`[EMAIL] Subject: ${subject}`);
 
-    const mailOptions = {
-      from: `"${SENDER_NAME}" <${SENDER_EMAIL}>`,
-      to,
-      subject,
-      html,
-      text,
-      replyTo: replyTo || SENDER_EMAIL,
-      headers: {
-        'X-Mailer': 'MindSpace-AI',
-        'X-Priority': '3',
-        'List-Unsubscribe': `<mailto:${SENDER_EMAIL}?subject=unsubscribe>`,
-        ...headers,
-      },
-    };
+    const result = await sendMail({ to, subject, html, text });
 
-    const info = await transporter.sendMail(mailOptions);
-
-    console.log(`[EMAIL] ✅ Email sent successfully to ${to}`);
-    console.log(`[EMAIL] Message ID: ${info.messageId}`);
-    console.log(`[EMAIL] Response: ${info.response}`);
-    return info;
+    console.log(`[EMAIL] Email sent successfully to ${to}`);
+    console.log(`[EMAIL] Message ID: ${result.messageId}`);
+    return result;
   } catch (error) {
-    console.error(`[EMAIL] ❌ Failed to send email to ${to}`);
-    console.error(`[EMAIL] Error code: ${error.code}`);
-    console.error(`[EMAIL] Error message: ${error.message}`);
-    if (error.response) {
-      console.error(`[EMAIL] SMTP response: ${error.response}`);
-    }
-    if (error.command) {
-      console.error(`[EMAIL] SMTP command: ${error.command}`);
-    }
+    console.error(`[EMAIL] Failed to send email to ${to}`);
+    console.error(`[EMAIL] Error: ${error.message}`);
     throw error;
   }
 };
