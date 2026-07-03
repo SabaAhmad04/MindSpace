@@ -100,6 +100,8 @@ const startServer = async () => {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
 
+    console.log("process.env.PORT =", process.env.PORT);
+
     app.listen(PORT, () => {
       console.log(`MindSpace AI server running on port ${PORT}`);
       console.log(`[STARTUP] Client URL: ${process.env.CLIENT_URL}`);
